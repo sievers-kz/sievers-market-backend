@@ -35,6 +35,8 @@ class SearchResult(DTO):
     total: int
     page: int
     pages: int
+    # Заполняется, только если запрошены `facets`: поле индекса → значение → сколько документов.
+    facet_distribution: dict[str, dict[str, int]] = {}
 
 
 class SearchIndexConfig(DTO):
