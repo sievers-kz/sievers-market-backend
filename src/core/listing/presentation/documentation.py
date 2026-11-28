@@ -147,6 +147,12 @@ SEARCH_LISTING_DOC = RouteDocs(
         релевантности, без `text` сначала новые. `page` от 1, `limit` от 1 до 50.
 
         На странице может прийти меньше `limit` карточек, если объявление стало неактивным после индексации.
+
+        `facets`: сколько объявлений в каждой категории (`categories`), подкатегории (`subcategories`) и городе
+        (`cities`): id → количество, значения без объявлений отсутствуют. Учитываются `text`, `city_id`,
+        цена и ограничение тенге; `category_id`, `subcategory_id`, `attributes` и `attribute_ranges`
+        не учитываются, чтобы соседние разделы не обнулялись. Поэтому при выбранном разделе числа в `facets`
+        не обязаны совпадать с `total`. `cities` тоже считается с учётом выбранного `city_id`.
     """,
     responses=(
         ListingAttributeFilterWithoutSubcategoryError,

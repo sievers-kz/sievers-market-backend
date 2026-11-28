@@ -12,7 +12,12 @@ from src.core.listing.domain.exceptions import (
     ListingInvalidFilterKeyError,
     ListingInvalidRangeFilterError,
 )
-from src.core.listing.presentation.dto import ListingSearchQuery, ListingSearchSort, NumericRange
+from src.core.listing.presentation.dto import (
+    ListingSearchQuery,
+    ListingSearchSort,
+    NumericRange,
+    SearchFacets,
+)
 from src.core.shared.presentation.dto import SearchResult
 
 
@@ -176,6 +181,65 @@ class TestSort:
         assert f'category_id = "{category_id}"' in filters
 
 
+class TestFacets:
+
+    @pytest.mark.unit
+    async def test_section_not_applied_but_city_and_price_are(self, service, meilisearch):
+        category_id, subcategory_id, city_id = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+        query = ListingSearchQuery(
+            text="трактор",
+            category_id=category_id,
+            subcategory_id=subcategory_id,
+            city_id=city_id,
+            price_min=100,
+            attributes={"brand": "John Deere"},
+            attribute_ranges={"year_of_issue": {"min": 2015}},
+            page=3,
+        )
+
+        await service.count_facets(query)
+
+        kwargs = meilisearch.search.await_args.kwargs
+        assert kwargs["filter_expression"] == [
+            "is_active = true",
+            f'city_id = "{city_id}"',
+            "price >= 100",
+            'currency = "KZT"',
+        ]
+        assert kwargs["query"] == "трактор"
+        assert kwargs["limit"] == 0
+        assert kwargs["facets"] == ["category_id", "subcategory_id", "city_id"]
+        # Исходный запрос не изменён: по нему же строится выдача.
+        assert query.category_id == category_id
+        assert query.attributes == {"brand": "John Deere"}
+
+    @pytest.mark.unit
+    async def test_price_sort_keeps_kzt_condition(self, service, meilisearch):
+        await service.count_facets(ListingSearchQuery(sort=ListingSearchSort.PRICE_ASC))
+
+        assert 'currency = "KZT"' in meilisearch.search.await_args.kwargs["filter_expression"]
+
+    @pytest.mark.unit
+    async def test_distribution_mapped_to_response_fields(self, service, meilisearch):
+        meilisearch.search.return_value = SearchResult(
+            hits=[],
+            total=3,
+            page=1,
+            pages=0,
+            facet_distribution={"category_id": {"c": 3}, "subcategory_id": {"s": 2}, "city_id": {"t": 1}},
+        )
+
+        facets = await service.count_facets(ListingSearchQuery())
+
+        assert facets == SearchFacets(categories={"c": 3}, subcategories={"s": 2}, cities={"t": 1})
+
+    @pytest.mark.unit
+    async def test_empty_index(self, service):
+        facets = await service.count_facets(ListingSearchQuery())
+
+        assert facets == SearchFacets(categories={}, subcategories={}, cities={})
+
+
 class TestSearchListingsUseCase:
 
     @pytest.mark.unit
@@ -188,6 +252,8 @@ class TestSearchListingsUseCase:
             page=1,
             pages=1,
         )
+        facets = SearchFacets(categories={"c": 3}, subcategories={}, cities={})
+        search.count_facets.return_value = facets
         query_service = AsyncMock()
         # Postgres отдаёт в своём порядке и без объявления, которое уже неактивно.
         query_service.get_listings_by_ids.return_value = [_card(first), _card(second)]
@@ -197,6 +263,7 @@ class TestSearchListingsUseCase:
 
         assert [item.id for item in result.items] == [second, first]
         assert result.total == 3
+        assert result.facets == facets
         query_service.get_listings_by_ids.assert_awaited_once_with([second, gone, first])
 
 
