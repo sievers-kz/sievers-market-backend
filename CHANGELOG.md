@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.5.0](https://github.com/sievers-kz/sievers-market-backend/compare/v4.4.1...v4.5.0) (2026-11-29)
+
+
+### Features
+
+* **listing:** add facet counts to listing search ([fa7953d](https://github.com/sievers-kz/sievers-market-backend/commit/fa7953d23ddff3e671ddc1b78f154909839939c4))
+
 ## [4.4.1](https://github.com/sievers-kz/sievers-market-backend/compare/v4.4.0...v4.4.1) (2026-11-23)
 
 
