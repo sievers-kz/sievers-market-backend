@@ -46,6 +46,7 @@ from src.core.listing.presentation.dto import (
     MyListingCardResponse,
     MyListingsSort,
     MyListingsStatus,
+    SearchListingsResponse,
 )
 from src.core.shared.presentation.dto import CurrentCustomer, PaginatedResponse
 from src.core.shared.presentation.security import get_current_customer
@@ -212,7 +213,7 @@ async def delete_listing(
 
 @listing_router.post(
     "/search",
-    response_model=PaginatedResponse[ListingCardResponse],
+    response_model=SearchListingsResponse,
     operation_id=SEARCH_LISTING_DOC.operation_id,
     summary=SEARCH_LISTING_DOC.summary,
     responses=SEARCH_LISTING_DOC.responses_doc,

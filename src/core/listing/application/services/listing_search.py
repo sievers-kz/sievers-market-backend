@@ -14,6 +14,7 @@ from src.core.listing.presentation.dto import (
     ListingSearchDocument,
     ListingSearchQuery,
     ListingSearchSort,
+    SearchFacets,
 )
 from src.core.shared.domain.enums import PriceCurrency
 from src.core.shared.infrastructure.services.meilisearch_service import (
@@ -109,6 +110,29 @@ class ListingSearchService:
             limit=query.limit,
             sort=self.build_sort(query),
             attributes_to_retrieve=["id"],
+        )
+
+    async def count_facets(self, query: ListingSearchQuery) -> SearchFacets:
+        """Счётчики для дерева разделов и карты: тот же текст, город и цена, но без выбранного раздела.
+
+        Категория, подкатегория и атрибуты убираются, иначе после выбора раздела соседние показали бы ноль.
+        `sort` сохраняется: сортировка по цене ограничивает выдачу тенге, и счётчики должны с ней совпадать.
+        """
+        without_section = query.model_copy(
+            update={"category_id": None, "subcategory_id": None, "attributes": {}, "attribute_ranges": {}}
+        )
+        result = await self.search_service.search(
+            index_name=self.INDEX_NAME,
+            query=query.text,
+            filter_expression=self.build_filter(without_section),
+            limit=0,  # сами документы не нужны
+            facets=["category_id", "subcategory_id", "city_id"],
+        )
+
+        return SearchFacets(
+            categories=result.facet_distribution.get("category_id", {}),
+            subcategories=result.facet_distribution.get("subcategory_id", {}),
+            cities=result.facet_distribution.get("city_id", {}),
         )
 
     async def validate_attribute_keys(self, query: ListingSearchQuery) -> None:

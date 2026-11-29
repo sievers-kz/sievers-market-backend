@@ -9,7 +9,7 @@ from pydantic import ConfigDict, Field, field_validator, model_validator
 from src.core.listing.domain.entities import Listing
 from src.core.listing.domain.enums import ListingStatus
 from src.core.shared.domain.enums import PriceCurrency
-from src.core.shared.presentation.dto import DTO
+from src.core.shared.presentation.dto import DTO, PaginatedResponse
 
 
 class ListingImage(DTO):
@@ -160,6 +160,18 @@ class ListingCardResponse(DTO):
     created_at: datetime
     organization_name: str | None = None
     condition: str | None = None
+
+
+class SearchFacets(DTO):
+    """Сколько объявлений в каждой категории, подкатегории и городе: id → количество. Нулей нет."""
+
+    categories: dict[str, int]
+    subcategories: dict[str, int]
+    cities: dict[str, int]
+
+
+class SearchListingsResponse(PaginatedResponse[ListingCardResponse]):
+    facets: SearchFacets
 
 
 class MyListingsStatus(str, Enum):

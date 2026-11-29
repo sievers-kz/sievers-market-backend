@@ -44,6 +44,7 @@ class MeilisearchService:
         limit: int = 20,
         sort: list[str] | None = None,
         attributes_to_retrieve: list[str] | None = None,
+        facets: list[str] | None = None,
     ):
         index = self.client.index(index_name)
 
@@ -54,6 +55,7 @@ class MeilisearchService:
             hits_per_page=limit,
             sort=sort,
             attributes_to_retrieve=attributes_to_retrieve,
+            facets=facets,
         )
 
         return SearchResult(
@@ -61,4 +63,5 @@ class MeilisearchService:
             total=response.total_hits,
             page=response.page,
             pages=response.total_pages,
+            facet_distribution=response.facet_distribution or {},
         )
