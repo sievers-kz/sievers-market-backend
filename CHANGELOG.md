@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.5.1](https://github.com/sievers-kz/sievers-market-backend/compare/v4.5.0...v4.5.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* add missing [@inject](https://github.com/inject) decorator to city, color, country, brand rou… ([8cb80c6](https://github.com/sievers-kz/sievers-market-backend/commit/8cb80c6538d65ad81c8bbe3705d71ef271dd3eac))
+* add missing [@inject](https://github.com/inject) decorator to city, color, country, brand routers ([820a03c](https://github.com/sievers-kz/sievers-market-backend/commit/820a03c23475b7e11fd93da0d399e826655d79a9))
+
 ## [4.5.0](https://github.com/sievers-kz/sievers-market-backend/compare/v4.4.1...v4.5.0) (2026-11-29)
 
 
