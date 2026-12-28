@@ -61,6 +61,7 @@ async def get_by_id(color_id: UUID, repository: ColorRepositoryDependency):
     responses=CREATE_COLOR_DOC.responses_doc,
     description=CREATE_COLOR_DOC.description,
 )
+@inject
 async def create(
     dto: CreateColorRequest,
     repository: ColorRepositoryDependency,
@@ -77,6 +78,7 @@ async def create(
     responses=UPDATE_COLOR_DOC.responses_doc,
     description=UPDATE_COLOR_DOC.description,
 )
+@inject
 async def update(
     color_id: UUID,
     dto: UpdateColorRequest,
@@ -97,6 +99,7 @@ async def update(
     responses=DELETE_COLOR_DOC.responses_doc,
     description=DELETE_COLOR_DOC.description,
 )
+@inject
 async def delete(
     color_id: UUID,
     repository: ColorRepositoryDependency,

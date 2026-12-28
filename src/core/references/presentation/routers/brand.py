@@ -98,6 +98,7 @@ async def update(
     responses=DELETE_BRAND_DOC.responses_doc,
     description=DELETE_BRAND_DOC.description,
 )
+@inject
 async def delete(
     brand_id: UUID,
     repository: BrandRepositoryDependency,
