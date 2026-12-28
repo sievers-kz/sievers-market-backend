@@ -61,6 +61,7 @@ async def get_by_id(city_id: UUID, repository: CityRepositoryDependency):
     responses=CREATE_CITY_DOC.responses_doc,
     description=CREATE_CITY_DOC.description,
 )
+@inject
 async def create(
     dto: CreateCityRequest,
     repository: CityRepositoryDependency,
@@ -77,6 +78,7 @@ async def create(
     responses=UPDATE_CITY_DOC.responses_doc,
     description=UPDATE_CITY_DOC.description,
 )
+@inject
 async def update(
     city_id: UUID,
     dto: UpdateCityRequest,
@@ -97,6 +99,7 @@ async def update(
     responses=DELETE_CITY_DOC.responses_doc,
     description=DELETE_CITY_DOC.description,
 )
+@inject
 async def delete(
     city_id: UUID,
     repository: CityRepositoryDependency,

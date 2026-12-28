@@ -63,6 +63,7 @@ async def get_by_id(country_id: UUID, repository: OriginCountryRepositoryDepende
     responses=CREATE_ORIGIN_COUNTRY_DOC.responses_doc,
     description=CREATE_ORIGIN_COUNTRY_DOC.description,
 )
+@inject
 async def create(
     dto: CreateOriginCountryRequest,
     repository: OriginCountryRepositoryDependency,
@@ -79,6 +80,7 @@ async def create(
     responses=UPDATE_ORIGIN_COUNTRY_DOC.responses_doc,
     description=UPDATE_ORIGIN_COUNTRY_DOC.description,
 )
+@inject
 async def update(
     country_id: UUID,
     dto: UpdateOriginCountryRequest,
@@ -99,6 +101,7 @@ async def update(
     responses=DELETE_ORIGIN_COUNTRY_DOC.responses_doc,
     description=DELETE_ORIGIN_COUNTRY_DOC.description,
 )
+@inject
 async def delete(
     country_id: UUID,
     repository: OriginCountryRepositoryDependency,
